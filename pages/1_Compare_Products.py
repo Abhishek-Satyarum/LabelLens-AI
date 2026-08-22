@@ -1,0 +1,572 @@
+import streamlit as st
+import os
+
+from PIL import Image
+from dotenv import load_dotenv
+from google import genai
+
+from utils.product_memory import search_products
+from utils.gemini import analyze_food_label
+
+
+load_dotenv()
+
+
+@st.cache_resource
+def get_client():
+
+    return genai.Client(
+        api_key=os.getenv("GEMINI_API_KEY")
+    )
+
+
+client = get_client()
+
+
+st.set_page_config(
+    page_title="Compare Products",
+    page_icon="🆚",
+    layout="wide"
+)
+
+
+st.title("🆚 Compare Products")
+
+st.caption(
+    "Compare two packaged-food products using their label information."
+)
+
+st.divider()
+
+
+# --------------------------------------------------
+# Comparison Mode
+# --------------------------------------------------
+
+st.subheader("Choose Comparison Method")
+
+mode = st.radio(
+    "How would you like to compare?",
+    [
+        "☁️ Saved Products",
+        "📸 Upload New Products"
+    ],
+    horizontal=True
+)
+
+
+# ==================================================
+# SAVED PRODUCTS
+# ==================================================
+
+if mode == "☁️ Saved Products":
+
+    products = search_products("")
+
+    if not products:
+
+        st.info(
+            "No saved products found. "
+            "Analyze and save at least two products first."
+        )
+
+        st.stop()
+
+
+    product_options = {
+        f"{product['product_name']} — {code}": code
+        for code, product in products.items()
+    }
+
+
+    st.subheader("Select Products")
+
+
+    col1, col2 = st.columns(2)
+
+
+    with col1:
+
+        product_a_name = st.selectbox(
+            "🅰️ Product A",
+            list(product_options.keys())
+        )
+
+
+    with col2:
+
+        product_b_name = st.selectbox(
+            "🅱️ Product B",
+            list(product_options.keys())
+        )
+
+
+    product_a_code = product_options[
+        product_a_name
+    ]
+
+    product_b_code = product_options[
+        product_b_name
+    ]
+
+
+    if st.button(
+        "🆚 Compare Products",
+        use_container_width=True
+    ):
+
+        if product_a_code == product_b_code:
+
+            st.warning(
+                "Please select two different products."
+            )
+
+        else:
+
+            product_a = products[
+                product_a_code
+            ]
+
+            product_b = products[
+                product_b_code
+            ]
+
+            st.session_state.compare_a = product_a
+            st.session_state.compare_b = product_b
+
+            st.rerun()
+
+
+# ==================================================
+# UPLOAD NEW PRODUCTS
+# ==================================================
+
+else:
+
+    st.subheader("📸 Upload Two Food Labels")
+
+    col1, col2 = st.columns(2)
+
+
+    with col1:
+
+        st.markdown("### 🅰️ Product A")
+
+        name_a = st.text_input(
+            "Product A Name",
+            placeholder="e.g. Maggi Masala Noodles"
+        )
+
+        image_a = st.file_uploader(
+            "Upload Product A Label",
+            type=["png", "jpg", "jpeg"],
+            key="compare_image_a"
+        )
+
+
+    with col2:
+
+        st.markdown("### 🅱️ Product B")
+
+        name_b = st.text_input(
+            "Product B Name",
+            placeholder="e.g. Yippee Noodles"
+        )
+
+        image_b = st.file_uploader(
+            "Upload Product B Label",
+            type=["png", "jpg", "jpeg"],
+            key="compare_image_b"
+        )
+
+
+    if image_a:
+
+        st.image(
+            Image.open(image_a),
+            caption="Product A",
+            width=350
+        )
+
+
+    if image_b:
+
+        st.image(
+            Image.open(image_b),
+            caption="Product B",
+            width=350
+        )
+
+
+    if st.button(
+        "🤖 Analyze & Compare",
+        use_container_width=True
+    ):
+
+        if not name_a.strip() or not name_b.strip():
+
+            st.warning(
+                "Please enter both product names."
+            )
+
+            st.stop()
+
+
+        if not image_a or not image_b:
+
+            st.warning(
+                "Please upload both product labels."
+            )
+
+            st.stop()
+
+
+        with st.spinner(
+            "Analyzing both food labels..."
+        ):
+
+            try:
+
+                product_a = analyze_food_label(
+                    client,
+                    Image.open(image_a)
+                )
+
+                product_b = analyze_food_label(
+                    client,
+                    Image.open(image_b)
+                )
+
+
+                product_a["product_name"] = (
+                    name_a.strip()
+                )
+
+                product_b["product_name"] = (
+                    name_b.strip()
+                )
+
+
+                st.session_state.compare_a = (
+                    product_a
+                )
+
+                st.session_state.compare_b = (
+                    product_b
+                )
+
+
+            except Exception as e:
+
+                st.error(
+                    "Unable to analyze the products."
+                )
+
+                st.caption(str(e))
+
+
+# ==================================================
+# DISPLAY COMPARISON
+# ==================================================
+
+if (
+    "compare_a" in st.session_state
+    and
+    "compare_b" in st.session_state
+):
+
+    product_a = st.session_state.compare_a
+    product_b = st.session_state.compare_b
+
+
+    st.divider()
+
+    st.header("📊 Product Comparison")
+
+
+    # --------------------------------------------------
+    # Product Overview
+    # --------------------------------------------------
+
+    col1, col2 = st.columns(2)
+
+
+    with col1:
+
+        st.subheader(
+            f"🅰️ {product_a['product_name']}"
+        )
+
+        st.info(
+            product_a.get(
+                "product_summary",
+                "No summary available."
+            )
+        )
+
+
+    with col2:
+
+        st.subheader(
+            f"🅱️ {product_b['product_name']}"
+        )
+
+        st.info(
+            product_b.get(
+                "product_summary",
+                "No summary available."
+            )
+        )
+
+
+    st.divider()
+
+
+    # --------------------------------------------------
+    # Nutrition Comparison
+    # --------------------------------------------------
+
+    st.subheader("📊 Nutrition Comparison")
+
+
+    nutrition_a = {
+        item["nutrient"]: item
+        for item in product_a.get(
+            "nutrition",
+            []
+        )
+    }
+
+
+    nutrition_b = {
+        item["nutrient"]: item
+        for item in product_b.get(
+            "nutrition",
+            []
+        )
+    }
+
+
+    nutrients = sorted(
+        set(nutrition_a.keys())
+        |
+        set(nutrition_b.keys())
+    )
+
+
+    comparison_rows = []
+
+
+    for nutrient in nutrients:
+
+        value_a = nutrition_a.get(
+            nutrient,
+            {}
+        ).get(
+            "per_100g",
+            "Not available"
+        )
+
+
+        value_b = nutrition_b.get(
+            nutrient,
+            {}
+        ).get(
+            "per_100g",
+            "Not available"
+        )
+
+
+        comparison_rows.append({
+
+            "Nutrient": nutrient,
+
+            product_a["product_name"]: value_a,
+
+            product_b["product_name"]: value_b
+
+        })
+
+
+    if comparison_rows:
+
+        st.table(
+            comparison_rows
+        )
+
+    else:
+
+        st.info(
+            "Nutrition information unavailable."
+        )
+
+
+    st.divider()
+
+
+    # --------------------------------------------------
+    # Concerns
+    # --------------------------------------------------
+
+    st.subheader("⚠️ Key Concerns")
+
+
+    col1, col2 = st.columns(2)
+
+
+    with col1:
+
+        st.markdown(
+            f"### {product_a['product_name']}"
+        )
+
+        concerns_a = product_a.get(
+            "key_concerns",
+            []
+        )
+
+
+        if concerns_a:
+
+            for concern in concerns_a:
+
+                st.warning(
+                    concern
+                )
+
+        else:
+
+            st.success(
+                "No major concerns detected."
+            )
+
+
+    with col2:
+
+        st.markdown(
+            f"### {product_b['product_name']}"
+        )
+
+        concerns_b = product_b.get(
+            "key_concerns",
+            []
+        )
+
+
+        if concerns_b:
+
+            for concern in concerns_b:
+
+                st.warning(
+                    concern
+                )
+
+        else:
+
+            st.success(
+                "No major concerns detected."
+            )
+
+
+    st.divider()
+
+
+    # --------------------------------------------------
+    # Positive Points
+    # --------------------------------------------------
+
+    st.subheader("✅ Positive Points")
+
+
+    col1, col2 = st.columns(2)
+
+
+    with col1:
+
+        st.markdown(
+            f"### {product_a['product_name']}"
+        )
+
+        for point in product_a.get(
+            "positive_points",
+            []
+        ):
+
+            st.success(point)
+
+
+    with col2:
+
+        st.markdown(
+            f"### {product_b['product_name']}"
+        )
+
+        for point in product_b.get(
+            "positive_points",
+            []
+        ):
+
+            st.success(point)
+
+
+    st.divider()
+
+
+    # --------------------------------------------------
+    # Allergens
+    # --------------------------------------------------
+
+    st.subheader("⚠️ Declared Allergens")
+
+
+    col1, col2 = st.columns(2)
+
+
+    with col1:
+
+        st.markdown(
+            f"### {product_a['product_name']}"
+        )
+
+        allergens_a = product_a.get(
+            "allergens",
+            []
+        )
+
+
+        if allergens_a:
+
+            for allergen in allergens_a:
+
+                st.error(allergen)
+
+        else:
+
+            st.success(
+                "No clearly declared allergens detected."
+            )
+
+
+    with col2:
+
+        st.markdown(
+            f"### {product_b['product_name']}"
+        )
+
+        allergens_b = product_b.get(
+            "allergens",
+            []
+        )
+
+
+        if allergens_b:
+
+            for allergen in allergens_b:
+
+                st.error(allergen)
+
+        else:
+
+            st.success(
+                "No clearly declared allergens detected."
+            )
