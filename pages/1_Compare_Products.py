@@ -5,6 +5,10 @@ from PIL import Image
 from dotenv import load_dotenv
 from google import genai
 
+from utils.comparison import (
+    compare_products,
+    compare_products_for_user
+)
 from utils.product_memory import search_products
 from utils.gemini import analyze_food_label
 
@@ -570,3 +574,202 @@ if (
             st.success(
                 "No clearly declared allergens detected."
             )
+
+    st.divider()
+
+    st.subheader("🏆 AI Comparison")
+
+    st.caption(
+        "Let LabelLens analyze the available label information "
+        "and identify the better option."
+    )
+
+    if st.button(
+        "🏆 Find Better Option",
+        use_container_width=True
+    ):
+
+        with st.spinner(
+            "Comparing both products..."
+        ):
+
+            try:
+
+                comparison = compare_products(
+                    client,
+                    product_a,
+                    product_b
+                )
+
+                st.session_state.comparison_result = comparison
+
+            except Exception as e:
+
+                st.error(
+                    "Unable to compare the products."
+                )
+
+                st.caption(str(e))
+
+
+    if "comparison_result" in st.session_state:
+
+        comparison = st.session_state.comparison_result
+
+        better = comparison["better_option"]
+
+        if better == "Product A":
+
+            st.success(
+                f"🏆 Better Option: "
+                f"{product_a['product_name']}"
+            )
+
+        elif better == "Product B":
+
+            st.success(
+                f"🏆 Better Option: "
+                f"{product_b['product_name']}"
+            )
+
+        else:
+
+            st.info(
+                "⚖️ Similar / No Clear Winner"
+            )
+
+        st.markdown(
+            f"**Why?** {comparison['reason']}"
+        )
+
+        if comparison["comparison_points"]:
+
+            st.subheader("🔍 Key Comparison Points")
+
+            for point in comparison["comparison_points"]:
+
+                st.write(
+                    f"• {point}"
+                )
+
+        st.caption(
+            comparison["important_note"]
+        )
+
+    st.divider()
+
+    st.subheader("👤 Better Option For Me")
+
+    st.caption(
+        "Compare both products against your LabelLens food profile."
+    )
+
+    if st.button(
+        "👤 Find What Suits Me Better",
+        use_container_width=True
+    ):
+
+        profile = {
+            "age": st.session_state.get(
+                "user_age",
+                21
+            ),
+            "diet": st.session_state.get(
+                "diet_preference",
+                "No Preference"
+            ),
+            "allergies": st.session_state.get(
+                "allergies",
+                []
+            ),
+            "health_considerations": st.session_state.get(
+                "health_preferences",
+                []
+            )
+        }
+
+        with st.spinner(
+            "Checking both products against your profile..."
+        ):
+
+            try:
+
+                personalized = compare_products_for_user(
+                    client,
+                    product_a,
+                    product_b,
+                    profile
+                )
+
+                st.session_state.personalized_comparison = (
+                    personalized
+                )
+
+            except Exception as e:
+
+                st.error(
+                    "Unable to generate personalized comparison."
+                )
+
+                st.caption(str(e))
+
+
+    if "personalized_comparison" in st.session_state:
+
+        result = st.session_state.personalized_comparison
+
+        better = result["better_option"]
+
+        if better == "Product A":
+
+            st.success(
+                f"👤 Better For You: "
+                f"{product_a['product_name']}"
+            )
+
+        elif better == "Product B":
+
+            st.success(
+                f"👤 Better For You: "
+                f"{product_b['product_name']}"
+            )
+
+        else:
+
+            st.info(
+                "⚖️ No clear personalized winner."
+            )
+
+        st.info(
+            result["summary"]
+        )
+
+        if result["reasons"]:
+
+            st.subheader("💡 Why?")
+
+            for reason in result["reasons"]:
+
+                st.write(
+                    f"• {reason}"
+                )
+
+        if result["allergy_alerts"]:
+
+            st.subheader("🥜 Allergy Alerts")
+
+            for alert in result["allergy_alerts"]:
+
+                st.error(alert)
+
+        if result["nutrition_alerts"]:
+
+            st.subheader("📊 Nutrition Alerts")
+
+            for alert in result["nutrition_alerts"]:
+
+                st.warning(alert)
+
+        st.caption(
+            result["important_note"]
+        )

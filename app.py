@@ -7,7 +7,10 @@ from PIL import Image
 from dotenv import load_dotenv
 from google import genai
 
-
+from utils.comparison import (
+    compare_products,
+    compare_products_for_user
+)
 from utils.gemini import analyze_food_label
 from utils.personalization import check_food_suitability
 from utils.product_memory import (
@@ -38,6 +41,7 @@ user_age = st.sidebar.number_input(
     max_value=100,
     value=21
 )
+st.session_state.user_age = user_age
 
 diet_preference = st.sidebar.selectbox(
     "Diet Preference",
@@ -48,6 +52,7 @@ diet_preference = st.sidebar.selectbox(
         "Eggetarian"
     ]
 )
+st.session_state.diet_preference = diet_preference
 
 allergies = st.sidebar.multiselect(
     "Known Allergies",
@@ -62,6 +67,7 @@ allergies = st.sidebar.multiselect(
         "Egg"
     ]
 )
+st.session_state.allergies = allergies
 
 health_preferences = st.sidebar.multiselect(
     "Health Considerations",
@@ -72,6 +78,7 @@ health_preferences = st.sidebar.multiselect(
         "Heart-healthy eating"
     ]
 )
+st.session_state.health_preferences = health_preferences
 
 st.set_page_config(
     page_title="LabelLens AI",
