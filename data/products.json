@@ -1,0 +1,327 @@
+{
+    "LBL-8BF7ECFC": {
+        "product_name": "Hakka noodles",
+        "product_summary": "A refined wheat flour-based packaged food product (96% Maida) containing added wheat gluten, salt, and various raising, stabilizing, and acidity regulating food additives.",
+        "ingredients": [
+            {
+                "name": "Refined Wheat Flour (Maida) (96%)",
+                "full_form": "Refined Wheat Flour",
+                "purpose": "Primary structural grain base",
+                "category": "Grain",
+                "concern_level": "Moderate",
+                "concern_reason": "Refined flour is lower in natural nutrients compared to whole grains and can cause quicker blood sugar spikes."
+            },
+            {
+                "name": "Wheat Gluten",
+                "full_form": "Wheat Gluten",
+                "purpose": "Improves dough elasticity, structure, and protein content",
+                "category": "Protein",
+                "concern_level": "Low",
+                "concern_reason": "Safe for general consumption, but a primary allergen for wheat/gluten sensitive individuals."
+            },
+            {
+                "name": "Iodised Salt",
+                "full_form": "Iodised Salt",
+                "purpose": "Flavoring agent and iodine supplement",
+                "category": "Flavor enhancer",
+                "concern_level": "Low",
+                "concern_reason": "Standard ingredient, contributes to sodium content."
+            },
+            {
+                "name": "INS 500 (ii)",
+                "full_form": "Sodium Hydrogen Carbonate (Baking Soda)",
+                "purpose": "Raising agent",
+                "category": "Other",
+                "concern_level": "Low",
+                "concern_reason": "Commonly used leavening agent in food preparation."
+            },
+            {
+                "name": "INS 500 (i)",
+                "full_form": "Sodium Carbonate",
+                "purpose": "Raising agent and alkalinity control",
+                "category": "Other",
+                "concern_level": "Low",
+                "concern_reason": "Standard acidity regulator and leavening agent."
+            },
+            {
+                "name": "INS 452 (i)",
+                "full_form": "Sodium Polyphosphate",
+                "purpose": "Thickener, stabilizer, and moisture retainer",
+                "category": "Stabilizer",
+                "concern_level": "Moderate",
+                "concern_reason": "Phosphate additive; high cumulative dietary intake of added phosphates should be limited."
+            },
+            {
+                "name": "INS 451 (i)",
+                "full_form": "Pentasodium Triphosphate",
+                "purpose": "Stabilizer and emulsifier",
+                "category": "Stabilizer",
+                "concern_level": "Moderate",
+                "concern_reason": "Phosphate additive; frequent intake of processed phosphates is best minimized."
+            },
+            {
+                "name": "INS 471",
+                "full_form": "Mono- and Diglycerides of Fatty Acids",
+                "purpose": "Emulsifier and texture enhancer",
+                "category": "Emulsifier",
+                "concern_level": "Low",
+                "concern_reason": "Widely used safe emulsifier derived from fatty acids."
+            },
+            {
+                "name": "INS 339 (ii)",
+                "full_form": "Disodium Hydrogen Phosphate",
+                "purpose": "Stabilizer and buffering agent",
+                "category": "Stabilizer",
+                "concern_level": "Moderate",
+                "concern_reason": "Phosphate additive."
+            },
+            {
+                "name": "INS 412",
+                "full_form": "Guar Gum",
+                "purpose": "Thickening agent and texture stabilizer",
+                "category": "Thickener",
+                "concern_level": "Low",
+                "concern_reason": "Plant-derived natural soluble fiber thickener."
+            },
+            {
+                "name": "INS 450 (iii)",
+                "full_form": "Tetrasodium Diphosphate",
+                "purpose": "Acidity regulator and chelating agent",
+                "category": "Stabilizer",
+                "concern_level": "Moderate",
+                "concern_reason": "Phosphate-based additive."
+            },
+            {
+                "name": "INS 501 (i)",
+                "full_form": "Potassium Carbonate",
+                "purpose": "Acidity regulator and firming agent",
+                "category": "Other",
+                "concern_level": "Low",
+                "concern_reason": "Standard alkaline agent commonly used in noodles and flour products."
+            }
+        ],
+        "nutrition": [
+            {
+                "nutrient": "Energy",
+                "per_100g": "371 kcal",
+                "per_serving": "6.5% RDA (approx. 130 kcal per 35g)"
+            },
+            {
+                "nutrient": "Protein",
+                "per_100g": "11.2 g",
+                "per_serving": "approx. 3.92 g"
+            },
+            {
+                "nutrient": "Carbohydrate",
+                "per_100g": "80.5 g",
+                "per_serving": "approx. 28.18 g"
+            },
+            {
+                "nutrient": "Dietary Fibre",
+                "per_100g": "8.9 g",
+                "per_serving": "approx. 3.12 g"
+            },
+            {
+                "nutrient": "Total Sugars",
+                "per_100g": "0.0 g",
+                "per_serving": "0.0 g"
+            },
+            {
+                "nutrient": "Added Sugars",
+                "per_100g": "0.0 g",
+                "per_serving": "0.0 g (0.0% RDA)"
+            },
+            {
+                "nutrient": "Total Fat",
+                "per_100g": "0.5 g",
+                "per_serving": "0.3% RDA (approx. 0.18 g)"
+            },
+            {
+                "nutrient": "Saturated Fat",
+                "per_100g": "0.1 g",
+                "per_serving": "0.0% RDA (approx. 0.04 g)"
+            },
+            {
+                "nutrient": "Trans Fat",
+                "per_100g": "0.0 g",
+                "per_serving": "0.0% RDA (0.0 g)"
+            },
+            {
+                "nutrient": "Sodium",
+                "per_100g": "553 mg",
+                "per_serving": "9.7% RDA (approx. 193.55 mg)"
+            }
+        ],
+        "allergens": [
+            "Wheat",
+            "Soy (may contain)",
+            "Mustard (may contain)",
+            "Milk (may contain)",
+            "Celery (may contain)"
+        ],
+        "key_concerns": [
+            "Primary ingredient is refined wheat flour (Maida) at 96%, which is highly refined.",
+            "Contains multiple phosphate-based additives (INS 452(i), INS 451(i), INS 339(ii), INS 450(iii)).",
+            "Moderate sodium content (553 mg per 100g)."
+        ],
+        "positive_points": [
+            "Zero added sugars.",
+            "Zero trans fat and extremely low total fat (0.5g per 100g).",
+            "Good amount of dietary fibre (8.9g per 100g).",
+            "Decent protein content (11.2g per 100g)."
+        ],
+        "unclear_information": [
+            "Product brand name and specific product type are cropped out of the visible image area.",
+            "Absolute values in grams/milligrams per 35g serving are not explicitly listed in separate numeric columns on the package (only %RDA per serve is explicitly shown)."
+        ]
+    },
+    "LBL-A783C662": {
+        "product_name": "Dark Fantasy",
+        "product_summary": "A packaged bakery product featuring a choco crème filling (38%) made with refined wheat flour, vegetable fats, cocoa solids, sugars, and various additives.",
+        "ingredients": [
+            {
+                "name": "Choco Crème (38.0%)",
+                "full_form": "Choco Crème Blend",
+                "purpose": "Cream filling component",
+                "category": "Other",
+                "concern_level": "Moderate",
+                "concern_reason": "Contains refined oils, cocoa solids, and added sugars."
+            },
+            {
+                "name": "Sugar / Invert Syrup / Liquid Glucose",
+                "full_form": "Sugar, Invert Sugar Syrup, Liquid Glucose",
+                "purpose": "Sweetening and texture agents",
+                "category": "Sweetener",
+                "concern_level": "High",
+                "concern_reason": "High in total and added simple sugars."
+            },
+            {
+                "name": "Refined Palmolein / Refined Palm Oil / Hydrogenated Vegetable Oil",
+                "full_form": "Refined Palmolein, Refined Palm Oil, Hydrogenated Vegetable Oil",
+                "purpose": "Fat source for texture and shelf life",
+                "category": "Oil/Fat",
+                "concern_level": "High",
+                "concern_reason": "Contains high saturated fat and hydrogenated fats."
+            },
+            {
+                "name": "Maida",
+                "full_form": "Refined Wheat Flour",
+                "purpose": "Primary structural grain base",
+                "category": "Grain",
+                "concern_level": "Moderate",
+                "concern_reason": "Refined flour lacking dietary fiber."
+            },
+            {
+                "name": "Cocoa Solids",
+                "full_form": "Cocoa Solids (0.7% additional in base)",
+                "purpose": "Flavoring agent",
+                "category": "Other",
+                "concern_level": "Low",
+                "concern_reason": "Standard cocoa flavoring ingredient."
+            },
+            {
+                "name": "Raising Agents",
+                "full_form": "503(ii) Ammonium hydrogen carbonate, 500(ii) Sodium hydrogen carbonate, 450(i) Disodium diphosphate",
+                "purpose": "Leavening agents to aid dough expansion",
+                "category": "Other",
+                "concern_level": "Low",
+                "concern_reason": "Standard leavening food additives."
+            },
+            {
+                "name": "Emulsifiers",
+                "full_form": "Lecithin from Soyabean (INS 322), Mono- and Diglycerides of Fatty Acids from Palm Oil (INS 471)",
+                "purpose": "Blending oil and water phases for uniform texture",
+                "category": "Emulsifier",
+                "concern_level": "Low",
+                "concern_reason": "Common food emulsifiers; contains soy allergen."
+            },
+            {
+                "name": "Colours",
+                "full_form": "Ammonia Caramel (INS 150c), Sulphite Ammonia Caramel (INS 150d)",
+                "purpose": "Caramel food coloring",
+                "category": "Coloring agent",
+                "concern_level": "Moderate",
+                "concern_reason": "Processed caramel colors."
+            },
+            {
+                "name": "Flavouring Substances",
+                "full_form": "Nature Identical Flavouring Substances (Chocolate, Milk Chocolate) & Artificial Flavouring Substances (Vanilla, Milk)",
+                "purpose": "Flavor enhancing",
+                "category": "Flavor enhancer",
+                "concern_level": "Low",
+                "concern_reason": "Synthetic and nature-identical flavoring agents."
+            }
+        ],
+        "nutrition": [
+            {
+                "nutrient": "Energy",
+                "per_100g": "507 kcal",
+                "per_serving": "2.9% RDA (58.3 kcal)"
+            },
+            {
+                "nutrient": "Protein",
+                "per_100g": "7.3 g",
+                "per_serving": "0.84 g"
+            },
+            {
+                "nutrient": "Carbohydrate",
+                "per_100g": "61.1 g",
+                "per_serving": "7.03 g"
+            },
+            {
+                "nutrient": "Total Sugars",
+                "per_100g": "35.7 g",
+                "per_serving": "4.11 g"
+            },
+            {
+                "nutrient": "Added Sugars",
+                "per_100g": "33.9 g",
+                "per_serving": "7.8% RDA (3.9 g)"
+            },
+            {
+                "nutrient": "Total Fat",
+                "per_100g": "27.3 g",
+                "per_serving": "4.6% RDA (3.14 g)"
+            },
+            {
+                "nutrient": "Saturated Fat",
+                "per_100g": "12.7 g",
+                "per_serving": "6.8% RDA (1.46 g)"
+            },
+            {
+                "nutrient": "Trans Fat",
+                "per_100g": "0.1 g",
+                "per_serving": "0.5% RDA (0.01 g)"
+            },
+            {
+                "nutrient": "Cholesterol",
+                "per_100g": "0.3 mg",
+                "per_serving": "0.03 mg"
+            },
+            {
+                "nutrient": "Sodium",
+                "per_100g": "181.5 mg",
+                "per_serving": "1.0% RDA (20.87 mg)"
+            }
+        ],
+        "allergens": [
+            "Wheat",
+            "Milk",
+            "Soy",
+            "May contain Nut",
+            "May contain Sulphite"
+        ],
+        "key_concerns": [
+            "High total sugar content (35.7g per 100g), primarily driven by added sugars (33.9g per 100g).",
+            "High saturated fat content (12.7g per 100g) from palm oil and hydrogenated fats.",
+            "Contains artificial and caramel coloring additives (INS 150c, INS 150d)."
+        ],
+        "positive_points": [
+            "Provides precise % RDA breakdown per serving (11.5g).",
+            "Clear and detailed allergen declarations."
+        ],
+        "unclear_information": [
+            "Product brand name is not visible in the captured image segment."
+        ]
+    }
+}
