@@ -9,6 +9,7 @@ from google import genai
 
 
 from utils.gemini import analyze_food_label
+from utils.personalization import check_food_suitability
 from utils.product_memory import (
     generate_product_code,
     save_product,
@@ -29,6 +30,48 @@ def get_client():
 
 client = get_client()
 
+st.sidebar.header("👤 My Food Profile")
+
+user_age = st.sidebar.number_input(
+    "Age",
+    min_value=1,
+    max_value=100,
+    value=21
+)
+
+diet_preference = st.sidebar.selectbox(
+    "Diet Preference",
+    [
+        "No Preference",
+        "Vegetarian",
+        "Vegan",
+        "Eggetarian"
+    ]
+)
+
+allergies = st.sidebar.multiselect(
+    "Known Allergies",
+    [
+        "Milk",
+        "Wheat",
+        "Soy",
+        "Peanuts",
+        "Tree Nuts",
+        "Mustard",
+        "Sesame",
+        "Egg"
+    ]
+)
+
+health_preferences = st.sidebar.multiselect(
+    "Health Considerations",
+    [
+        "Diabetes / blood sugar management",
+        "Sodium-conscious",
+        "Weight management",
+        "Heart-healthy eating"
+    ]
+)
 
 st.set_page_config(
     page_title="LabelLens AI",
@@ -125,26 +168,49 @@ if uploaded_file:
                 st.warning("Please enter the product name first.")
                 st.stop()
 
-            with st.spinner("Understanding the food label..."):
+            product_code = generate_product_code(product_name)
 
-                try:
+            # 🔎 Check Firestore BEFORE using Gemini
+            existing_product = get_product(product_code)
 
-                    result = analyze_food_label(
-                        client,
-                        image
-                    )
+            if existing_product:
 
-                    result["product_name"] = product_name.strip()
+                st.success(
+                    "✅ This product is already in LabelLens."
+                )
 
-                    st.session_state.food_analysis = result
+                st.session_state.food_analysis = existing_product
+                st.session_state.product_code = product_code
 
-                except Exception as e:
+            else:
 
-                    st.error(
-                        "Unable to analyze this label."
-                    )
+                # 🆕 New product → Gemini analysis
+                with st.spinner("Understanding the food label..."):
 
-                    st.caption(str(e))
+                    try:
+
+                        result = analyze_food_label(
+                            client,
+                            image
+                        )
+
+                        result["product_name"] = product_name.strip()
+                        result["product_code"] = product_code
+
+                        st.session_state.food_analysis = result
+
+                        st.info(
+                            "🆕 New product detected. "
+                            "Analysis completed."
+                        )
+
+                    except Exception as e:
+
+                        st.error(
+                            "Unable to analyze this label."
+                        )
+
+                        st.caption(str(e))
 
 
 if "food_analysis" in st.session_state:
@@ -166,14 +232,32 @@ if "food_analysis" in st.session_state:
                 data["product_name"]
             )
 
-            save_product(
-                product_code,
-                data
+            existing_product = get_product(
+                product_code
             )
 
-            st.session_state.product_code = product_code
+            if existing_product:
 
-            st.success("Product saved successfully!")
+                st.info(
+                    f"🔎 This product is already saved.\n\n"
+                    f"Product Code: **{product_code}**"
+                )
+
+                st.session_state.product_code = product_code
+
+            else:
+
+                save_product(
+                    product_code,
+                    data
+                )
+
+                st.session_state.product_code = product_code
+
+                st.success(
+                    f"✅ Product saved successfully!\n\n"
+                    f"Product Code: **{product_code}**"
+                )
 
     with col2:
 
@@ -308,3 +392,108 @@ if "food_analysis" in st.session_state:
         for item in data["unclear_information"]:
 
             st.info(item)
+
+    st.divider()
+
+    st.subheader("👤 Personalized Food Check")
+
+    st.caption(
+        "Based on the information you entered in your food profile."
+    )
+
+    if st.button(
+        "🔍 Check If This Food Suits Me",
+        use_container_width=True
+    ):
+
+        profile = {
+            "age": user_age,
+            "diet": diet_preference,
+            "allergies": allergies,
+            "health_considerations": health_preferences
+        }
+
+        with st.spinner("Checking this product against your profile..."):
+
+            try:
+
+                suitability = check_food_suitability(
+                    client,
+                    data,
+                    profile
+                )
+
+                st.session_state.suitability = suitability
+
+            except Exception as e:
+
+                st.error("Unable to generate personalized analysis.")
+                st.caption(str(e))
+
+    if "suitability" in st.session_state:
+
+        suitability = st.session_state.suitability
+
+        status = suitability["overall_status"]
+
+        if status == "Generally Suitable":
+
+            st.success(
+                f"🟢 {status}"
+            )
+
+        elif status == "Consider Limiting":
+
+            st.warning(
+                f"🟠 {status}"
+            )
+
+        else:
+
+            st.error(
+                f"🔴 {status}"
+            )
+
+        st.info(
+            suitability["summary"]
+        )
+
+        if suitability["allergy_alerts"]:
+
+            st.subheader("🥜 Allergy Alerts")
+
+            for alert in suitability["allergy_alerts"]:
+
+                st.error(alert)
+
+        if suitability["nutrition_alerts"]:
+
+            st.subheader("📊 Nutrition Alerts")
+
+            for alert in suitability["nutrition_alerts"]:
+
+                st.warning(alert)
+
+        if suitability["reasons"]:
+
+            st.subheader("💡 Why?")
+
+            for reason in suitability["reasons"]:
+
+                st.write(
+                    f"• {reason}"
+                )
+
+        if suitability["positive_points"]:
+
+            st.subheader("✅ Positive Points")
+
+            for point in suitability["positive_points"]:
+
+                st.success(point)
+
+        st.subheader("🍽️ Recommendation")
+
+        st.write(
+            suitability["recommendation"]
+        )

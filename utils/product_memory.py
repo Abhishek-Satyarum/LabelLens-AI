@@ -1,12 +1,9 @@
-import json
-import os
+from utils.firebase import db
 import hashlib
 
 
-MEMORY_FILE = "data/products.json"
-
-
 def generate_product_code(product_name):
+
     code = hashlib.md5(
         product_name.lower().strip().encode()
     ).hexdigest()[:8].upper()
@@ -14,62 +11,61 @@ def generate_product_code(product_name):
     return f"LBL-{code}"
 
 
-def load_products():
-
-    if not os.path.exists(MEMORY_FILE):
-        return {}
-
-    with open(MEMORY_FILE, "r", encoding="utf-8") as file:
-        return json.load(file)
-
-
 def save_product(product_code, product_data):
 
-    os.makedirs("data", exist_ok=True)
+    db.collection("products").document(product_code).set(
+        product_data
+    )
 
-    products = load_products()
+def generate_product_code(product_name):
+    clean_name = product_name.strip().lower()
 
-    products[product_code] = product_data
+    code = hashlib.sha256(
+        clean_name.encode()
+    ).hexdigest()[:8].upper()
 
-    with open(
-        MEMORY_FILE,
-        "w",
-        encoding="utf-8"
-    ) as file:
-
-        json.dump(
-            products,
-            file,
-            indent=4,
-            ensure_ascii=False
-        )
-
+    return f"LBL-{code}"
 
 def get_product(product_code):
 
-    products = load_products()
+    document = (
+        db.collection("products")
+        .document(product_code)
+        .get()
+    )
 
-    return products.get(product_code)
+    if document.exists:
+        return document.to_dict()
+
+    return None
 
 
 def search_products(query):
 
-    products = load_products()
-
     query = query.lower().strip()
+
+    products_ref = db.collection("products")
+
+    documents = products_ref.stream()
 
     results = {}
 
-    for code, product in products.items():
+    for document in documents:
+
+        product = document.to_dict()
 
         product_name = product.get(
-            "product_name", ""
+            "product_name",
+            ""
         ).lower()
 
+        product_code = document.id.lower()
+
         if (
-            query in code.lower()
-            or query in product_name
+            query in product_name
+            or query in product_code
         ):
-            results[code] = product
+
+            results[document.id] = product
 
     return results
