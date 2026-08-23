@@ -85,11 +85,64 @@ st.set_page_config(
     page_icon="🔎",
     layout="wide"
 )
+# ---------------- UI POLISH ----------------
 
+st.markdown("""
+<style>
+
+    /* Main content */
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+        max-width: 1200px;
+    }
+
+    /* Main title */
+    h1 {
+        font-size: 2.6rem !important;
+        font-weight: 750 !important;
+    }
+
+    /* Section headings */
+    h2, h3 {
+        font-weight: 700 !important;
+    }
+
+    /* Buttons */
+    .stButton > button {
+        border-radius: 10px;
+        font-weight: 600;
+        min-height: 42px;
+    }
+
+    /* File uploader */
+    [data-testid="stFileUploader"] {
+        border-radius: 12px;
+    }
+
+    /* Metrics */
+    [data-testid="stMetric"] {
+        padding: 15px;
+        border-radius: 12px;
+        border: 1px solid rgba(128,128,128,0.2);
+    }
+
+    /* Alerts/info boxes */
+    [data-testid="stAlert"] {
+        border-radius: 10px;
+    }
+
+</style>
+""", unsafe_allow_html=True)
 
 st.title("🔎 LabelLens AI")
+
+st.markdown(
+    "### Understand packaged food before you buy."
+)
+
 st.caption(
-    "Understand packaged food labels before you buy."
+    "AI-powered ingredient, nutrition and personalized food-label analysis."
 )
 
 st.divider()
@@ -139,9 +192,12 @@ if search_query.strip():
         )
 
 
+st.subheader("📸 Analyze a Food Label")
+
 uploaded_file = st.file_uploader(
-    "📸 Upload a photo of the food label",
-    type=["png", "jpg", "jpeg"]
+    "Upload the ingredient or nutrition label",
+    type=["png", "jpg", "jpeg"],
+    help="Use a clear image of the back of the food package."
 )
 
 if uploaded_file:
@@ -365,7 +421,46 @@ if "food_analysis" in st.session_state:
 
     if data["nutrition"]:
 
-        st.table(data["nutrition"])
+        nutrition_df = pd.DataFrame(data["nutrition"])
+
+        st.dataframe(
+            nutrition_df,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        # Simple visual comparison of numeric nutrition values
+        chart_rows = []
+
+        for item in data["nutrition"]:
+
+            value = str(item.get("per_100g", ""))
+
+            try:
+                numeric_value = float(
+                    value.replace("g", "")
+                        .replace("mg", "")
+                        .replace("kcal", "")
+                        .strip()
+                )
+
+                chart_rows.append({
+                    "Nutrient": item["nutrient"],
+                    "Value": numeric_value
+                })
+
+            except:
+                pass
+
+        if chart_rows:
+
+            st.markdown("#### 📈 Nutrition at a Glance")
+
+            chart_df = pd.DataFrame(chart_rows)
+
+            st.bar_chart(
+                chart_df.set_index("Nutrient")
+            )
 
     else:
 
@@ -403,6 +498,11 @@ if "food_analysis" in st.session_state:
     st.divider()
 
     st.subheader("👤 Personalized Food Check")
+
+    st.caption(
+        "See how this product compares with the preferences "
+        "you entered in your food profile."
+    )
 
     st.caption(
         "Based on the information you entered in your food profile."
@@ -504,3 +604,17 @@ if "food_analysis" in st.session_state:
         st.write(
             suitability["recommendation"]
         )
+    st.divider()
+
+    st.caption(
+        "🔎 LabelLens AI • Built by Abhishek Satyarum"
+    )
+
+    st.caption(
+        "AI Builder Capstone Project • Built using Gemini + Firebase"
+    )
+
+    st.caption(
+        "For educational food-label understanding only. "
+        "Always consult a qualified professional for individual dietary advice."
+    )

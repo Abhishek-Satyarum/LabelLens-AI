@@ -1,5 +1,6 @@
 import streamlit as st
 import os
+import pandas as pd
 
 from PIL import Image
 from dotenv import load_dotenv
@@ -32,12 +33,47 @@ st.set_page_config(
     page_icon="🆚",
     layout="wide"
 )
+# ---------------- UI POLISH ----------------
 
+st.markdown("""
+<style>
+
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+        max-width: 1200px;
+    }
+
+    h1 {
+        font-size: 2.5rem !important;
+        font-weight: 750 !important;
+    }
+
+    h2, h3 {
+        font-weight: 700 !important;
+    }
+
+    .stButton > button {
+        border-radius: 10px;
+        font-weight: 600;
+        min-height: 42px;
+    }
+
+    [data-testid="stAlert"] {
+        border-radius: 10px;
+    }
+
+</style>
+""", unsafe_allow_html=True)
 
 st.title("🆚 Compare Products")
 
+st.markdown(
+    "### Make a smarter choice between two packaged foods."
+)
+
 st.caption(
-    "Compare two packaged-food products using their label information."
+    "Compare nutrition, ingredients, concerns and personalized suitability."
 )
 
 st.divider()
@@ -47,15 +83,16 @@ st.divider()
 # Comparison Mode
 # --------------------------------------------------
 
-st.subheader("Choose Comparison Method")
+st.subheader("🔍 Choose Your Products")
 
 mode = st.radio(
-    "How would you like to compare?",
+    "Comparison method",
     [
         "☁️ Saved Products",
         "📸 Upload New Products"
     ],
-    horizontal=True
+    horizontal=True,
+    label_visibility="collapsed"
 )
 
 
@@ -394,8 +431,12 @@ if (
 
     if comparison_rows:
 
-        st.table(
-            comparison_rows
+        comparison_df = pd.DataFrame(comparison_rows)
+
+        st.dataframe(
+            comparison_df,
+            use_container_width=True,
+            hide_index=True
         )
 
     else:
@@ -404,6 +445,52 @@ if (
             "Nutrition information unavailable."
         )
 
+    if comparison_rows:
+
+        st.markdown("#### 📈 Nutrition at a Glance")
+
+        chart_data = []
+
+        for nutrient in nutrients:
+
+            try:
+
+                value_a = float(
+                    str(
+                        nutrition_a[nutrient]["per_100g"]
+                    ).replace("g", "")
+                    .replace("mg", "")
+                    .replace("kcal", "")
+                    .strip()
+                )
+
+                value_b = float(
+                    str(
+                        nutrition_b[nutrient]["per_100g"]
+                    ).replace("g", "")
+                    .replace("mg", "")
+                    .replace("kcal", "")
+                    .strip()
+                )
+
+                chart_data.append({
+                    "Nutrient": nutrient,
+                    product_a["product_name"]: value_a,
+                    product_b["product_name"]: value_b
+                })
+
+            except:
+                pass
+
+        if chart_data:
+
+            chart_df = pd.DataFrame(
+                chart_data
+            ).set_index("Nutrient")
+
+            st.bar_chart(
+                chart_df
+            )
 
     st.divider()
 
@@ -661,8 +748,9 @@ if (
     st.subheader("👤 Better Option For Me")
 
     st.caption(
-        "Compare both products against your LabelLens food profile."
-    )
+        "This comparison considers the food profile you entered "
+        "on the LabelLens dashboard."
+    )   
 
     if st.button(
         "👤 Find What Suits Me Better",
@@ -773,3 +861,17 @@ if (
         st.caption(
             result["important_note"]
         )
+    st.divider()
+
+    st.caption(
+        "🔎 LabelLens AI • Built by Abhishek Satyarum"
+    )
+
+    st.caption(
+        "AI-powered food-label comparison using Gemini + Firebase."
+    )
+
+    st.caption(
+        "For educational food-label understanding only. "
+        "Always consult a qualified professional for individual dietary advice."
+    )
