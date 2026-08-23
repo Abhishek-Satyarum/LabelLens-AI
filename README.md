@@ -50,6 +50,10 @@ Better-Informed Choice
 
 LabelLens AI provides general food-label information for educational purposes only. It does not provide medical diagnosis, treatment, or professional medical advice. Users should consult qualified professionals for individual dietary or health-related decisions.
 
+## Live Demo
+
+Try LabelLens AI: https://labellens-ai-eksmtqhneiwveqdefnpxmi.streamlit.app/
+
 ## Author
 
 Abhishek Satyarum
