@@ -57,4 +57,3 @@ Try LabelLens AI: https://labellens-ai-eksmtqhneiwveqdefnpxmi.streamlit.app/
 ## Author
 
 Abhishek Satyarum
-AI Builder Capstone Project
